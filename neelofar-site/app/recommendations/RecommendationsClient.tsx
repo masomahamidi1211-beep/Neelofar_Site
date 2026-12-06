@@ -116,7 +116,7 @@ export default function RecommendationsClient({ books }: { books: BookRecommenda
                 >
                   {countries.map((item) => (
                     <option key={item} value={item}>
-                      {item}
+                      {item === "ادبیات فارسی" ? "زنان فارسی" : item}
                     </option>
                   ))}
                 </select>
