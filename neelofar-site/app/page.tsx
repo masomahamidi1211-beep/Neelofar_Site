@@ -6,6 +6,8 @@ import StaggerGrid from "./components/stagger-grid";
 import { preload } from "react-dom";
 import { srcSetOf } from "./lib/img";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 function toBaru(
   article: Pick<Article, "slug" | "title" | "author" | "jalaliDate" | "image" | "imagePosition" | "imageAlt" | "body">,
   excerptBounds: [number, number] = [120, 240],

@@ -10,8 +10,6 @@
 local_backend: true
 
 locale: fa
-site_url: https://neelofar-site.vercel.app
-display_url: https://neelofar-site.vercel.app
 logo_url: /logo.png
 
 # Uploaded images and PDFs: committed to public/uploads, served at /uploads.

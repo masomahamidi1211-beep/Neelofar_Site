@@ -109,3 +109,26 @@ domain's `/api/callback` to the OAuth app.
 Run the site (`npm run dev`) and, from the repository root (the folder
 above `neelofar-site`), `npx decap-server`. Then open
 `http://localhost:3000/admin` — edits are written straight to your local files.
+
+## Production hosting and custom domain
+
+The Vercel project uses the GitHub repository's `master` branch as its
+production branch. Use `neelofar-site` as the Root Directory, the Next.js
+framework preset, and `npm run build` as the build command. This command
+generates the responsive WebP files before compiling and checks the size
+budget after compiling. Run `npm run build` locally before publishing changes.
+
+When the domain is available, add it to the Vercel project's Domains settings
+and configure the exact DNS records Vercel provides. If both the apex and
+`www` are used, redirect one to the primary host in those settings.
+
+Set `NEXT_PUBLIC_SITE_URL` in Vercel's Production environment to the primary
+HTTPS origin, then redeploy. The value sets the origin for canonical and share
+URLs, social images, and the sitemap. It defaults to
+`https://neelofar-site.vercel.app`. Verify HTTPS, `/robots.txt`,
+`/sitemap.xml`, and the canonical URL on an article after the switch.
+
+For GitHub login at `/admin`, configure the OAuth app's homepage and callback
+for the primary domain using `https://<primary-domain>/api/callback` as the
+callback URL. If you create a new OAuth app, update both GitHub OAuth variables
+in Vercel's Production environment before redeploying.

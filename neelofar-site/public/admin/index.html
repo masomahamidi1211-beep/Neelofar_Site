@@ -86,6 +86,8 @@
       // (see app/api), so it works on whatever domain the site is served from.
       CMS.init({
         config: {
+          site_url: window.location.origin,
+          display_url: window.location.origin,
           backend: {
             name: "github",
             repo: "masomahamidi1211-beep/Neelofar_Site",

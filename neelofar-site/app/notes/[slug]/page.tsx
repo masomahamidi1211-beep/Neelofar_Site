@@ -14,8 +14,7 @@ import { ShareIcons } from "../../components/share-icons";
 import { imgAttrs, enhanceBodyImages } from "../../lib/img";
 import ArticleBody from "../../components/article-body";
 import { isSarsokhanTitle } from "../../lib/sarsokhan-title";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://neelofar-placeholder.example";
+import { siteOrigin } from "../../lib/site-url";
 
 export async function generateStaticParams() {
   return getAllArticles().map((article) => ({ slug: article.slug }));
@@ -157,7 +156,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           )}
 
           <div className="mt-14 flex items-center justify-end border-t border-[var(--hairline)] pt-6">
-            <ShareIcons url={`${SITE_URL}/notes/${slug}`} title={article.title} />
+            <ShareIcons url={new URL(`/notes/${slug}`, siteOrigin).href} title={article.title} />
           </div>
         </article>
 

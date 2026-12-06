@@ -37,7 +37,7 @@ export function enhanceBodyImages(html: string): string {
     const rest = `${pre}${post}`;
     const extra = [
       `srcset="${a.srcSet}"`,
-      `sizes="${a.sizes}"`,
+      /\bsizes=/.test(rest) ? "" : `sizes="${a.sizes}"`,
       /\bloading=/.test(rest) ? "" : 'loading="lazy" decoding="async"',
     ]
       .filter(Boolean)
