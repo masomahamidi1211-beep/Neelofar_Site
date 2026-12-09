@@ -54,8 +54,8 @@ with `<sup class="fn-ref"><a id="fnref-N" href="#fn-N">N</a></sup>`.
 ## Known Next.js 16 / Turbopack quirk
 
 In dev mode, `params.slug` on `[slug]` dynamic routes arrives still percent-encoded for
-non-ASCII (Persian) slugs instead of pre-decoded. Both `app/notes/[slug]/page.tsx` and
-`app/special/[slug]/page.tsx` decode it defensively (`decodeURIComponent` when the raw value
+non-ASCII (Persian) slugs instead of pre-decoded. The article and special-issue routes
+under `app/(fa)` decode it defensively (`decodeURIComponent` when the raw value
 contains `%`). Keep this in mind if you add another Persian-slugged dynamic route.
 
 ## Content editor (CMS) at `/admin`
@@ -122,11 +122,15 @@ When the domain is available, add it to the Vercel project's Domains settings
 and configure the exact DNS records Vercel provides. If both the apex and
 `www` are used, redirect one to the primary host in those settings.
 
-Set `NEXT_PUBLIC_SITE_URL` in Vercel's Production environment to the primary
-HTTPS origin, then redeploy. The value sets the origin for canonical and share
-URLs, social images, and the sitemap. It defaults to
-`https://neelofar-site.vercel.app`. Verify HTTPS, `/robots.txt`,
-`/sitemap.xml`, and the canonical URL on an article after the switch.
+The canonical origin in `app/lib/site-url.ts` is `https://www.neelofar.org`.
+It is used for canonical and share URLs, social metadata, and the sitemap.
+
+Persian pages keep their existing paths under the `app/(fa)` route group.
+The English homepage, About, and Contact pages use `/en`, `/en/about`, and
+`/en/contact`. Each of these pages has reciprocal Persian and English
+alternates, with Persian as the default. Add a path to `bilingualPaths`
+when publishing a corresponding English page. Persian articles, issues,
+tags, and forms are listed in the sitemap at their published URLs.
 
 For GitHub login at `/admin`, configure the OAuth app's homepage and callback
 for the primary domain using `https://<primary-domain>/api/callback` as the

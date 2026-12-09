@@ -1,15 +1,31 @@
 import type { MetadataRoute } from "next";
-import { getAllArticles, getSpecialIssues } from "./lib/content-server";
-import { siteOrigin } from "./lib/site-url";
+import { getAllArticles, getForms, getSpecialIssues } from "./lib/content-server";
+import { absoluteSiteUrl, bilingualPaths, englishPath, languageAlternates } from "./lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = [
-    "/", "/about", "/contact", "/conversations", "/forms", "/magazine",
+  const articles = getAllArticles();
+  const persianPaths = new Set([
+    ...bilingualPaths, "/conversations", "/forms", "/magazine",
     "/multimedia", "/notes", "/podcast", "/recommendations", "/special",
     "/special/vizhe-nameh-avval",
-    ...getSpecialIssues().map(({ slug }) => `/special/${slug}`),
-    ...getAllArticles().map(({ slug }) => `/notes/${slug}`),
-  ];
+    ...getFormsPaths(),
+    ...getSpecialIssues().map(({ slug }) => `/special/${encodeURIComponent(slug)}`),
+    ...articles.map(({ slug }) => `/notes/${encodeURIComponent(slug)}`),
+    ...articles.flatMap(({ tags }) => tags.map((tag) => `/tag/${encodeURIComponent(tag)}`)),
+  ]);
 
-  return paths.map((path) => ({ url: new URL(path, siteOrigin).href }));
+  return [
+    ...Array.from(persianPaths, (path) => ({
+      url: absoluteSiteUrl(path),
+      alternates: { languages: languageAlternates(path) },
+    })),
+    ...bilingualPaths.map((path) => ({
+      url: absoluteSiteUrl(englishPath(path)),
+      alternates: { languages: languageAlternates(path) },
+    })),
+  ];
+}
+
+function getFormsPaths() {
+  return Object.keys(getForms()).map((slug) => `/forms/${encodeURIComponent(slug)}`);
 }
