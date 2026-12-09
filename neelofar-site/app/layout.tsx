@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import "../globals.css";
+import "./globals.css";
 import SiteShell from "@/app/components/site-shell";
 import { siteOrigin } from "@/app/lib/site-url";
 import { siteIcons } from "@/app/lib/seo";
 
 const vazirmatn = localFont({
   src: [
-    { path: "../../public/fonts/Vazirmatn-Regular.woff2", weight: "400", style: "normal" },
-    { path: "../../public/fonts/Vazirmatn-Medium.woff2", weight: "500", style: "normal" },
-    { path: "../../public/fonts/Vazirmatn-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../public/fonts/Vazirmatn-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../public/fonts/Vazirmatn-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../public/fonts/Vazirmatn-Bold.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-vazirmatn",
   display: "swap",
@@ -25,8 +25,8 @@ const vazirmatn = localFont({
 // the author line reuses Regular.
 const irLotus = localFont({
   src: [
-    { path: "../../public/fonts/IRLotus-Regular.woff", weight: "400", style: "normal" },
-    { path: "../../public/fonts/IRLotus-Bold.woff", weight: "700", style: "normal" },
+    { path: "../public/fonts/IRLotus-Regular.woff", weight: "400", style: "normal" },
+    { path: "../public/fonts/IRLotus-Bold.woff", weight: "700", style: "normal" },
   ],
   variable: "--font-ir-lotus",
   display: "swap",

@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getAllArticles, getForms, getSpecialIssues } from "./lib/content-server";
-import { absoluteSiteUrl, bilingualPaths, englishPath, languageAlternates } from "./lib/site-url";
+import { absoluteSiteUrl } from "./lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const articles = getAllArticles();
-  const persianPaths = new Set([
-    ...bilingualPaths, "/conversations", "/forms", "/magazine",
+  const paths = new Set([
+    "/", "/about", "/contact", "/conversations", "/forms", "/magazine",
     "/multimedia", "/notes", "/podcast", "/recommendations", "/special",
     "/special/vizhe-nameh-avval",
     ...getFormsPaths(),
@@ -14,16 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...articles.flatMap(({ tags }) => tags.map((tag) => `/tag/${encodeURIComponent(tag)}`)),
   ]);
 
-  return [
-    ...Array.from(persianPaths, (path) => ({
-      url: absoluteSiteUrl(path),
-      alternates: { languages: languageAlternates(path) },
-    })),
-    ...bilingualPaths.map((path) => ({
-      url: absoluteSiteUrl(englishPath(path)),
-      alternates: { languages: languageAlternates(path) },
-    })),
-  ];
+  return Array.from(paths, (path) => ({ url: absoluteSiteUrl(path) }));
 }
 
 function getFormsPaths() {

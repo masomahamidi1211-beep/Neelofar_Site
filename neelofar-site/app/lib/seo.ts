@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { absoluteSiteUrl, languageAlternates } from "./site-url";
+import { absoluteSiteUrl } from "./site-url";
 
-const names = { fa: "نیلوفر", en: "Neelofar" };
-const locales = { fa: "fa_AF", en: "en_US" };
+const siteName = "نیلوفر";
 
 export const siteIcons: Metadata["icons"] = {
   icon: [
@@ -16,37 +15,30 @@ export function pageMetadata({
   path,
   title,
   description,
-  language = "fa",
-  persianPath = path,
   image,
   type = "website",
 }: {
   path: string;
   title: string;
   description: string;
-  language?: "fa" | "en";
-  persianPath?: string;
   image?: string | null;
   type?: "website" | "article";
 }): Metadata {
-  const name = names[language];
-  const brandedTitle = title.includes(name) ? title : `${title} | ${name}`;
+  const brandedTitle = title.includes(siteName) ? title : `${title} | ${siteName}`;
   const canonical = absoluteSiteUrl(path);
-  const languages = languageAlternates(persianPath);
   const images = image ? [{ url: image }] : [{ url: "/og-image.png", width: 1200, height: 630 }];
 
   return {
     title: brandedTitle,
     description,
-    alternates: { canonical, languages },
+    alternates: { canonical },
     openGraph: {
       type,
       title: brandedTitle,
       description,
       url: canonical,
-      siteName: name,
-      locale: locales[language],
-      alternateLocale: languages ? [locales[language === "fa" ? "en" : "fa"]] : undefined,
+      siteName,
+      locale: "fa_AF",
       images,
     },
     twitter: { card: "summary_large_image", title: brandedTitle, description, images },

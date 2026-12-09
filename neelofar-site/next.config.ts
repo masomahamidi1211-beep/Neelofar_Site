@@ -44,6 +44,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // The former English landing pages now resolve to their Persian counterparts.
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/about", destination: "/about", permanent: true },
+      { source: "/en/contact", destination: "/contact", permanent: true },
       // Content editor (Decap CMS) lives at public/admin/index.html.
       { source: "/admin", destination: "/admin/index.html", permanent: false },
       // First special issue: its pieces used to open in a PDF reader at

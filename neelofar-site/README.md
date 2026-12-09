@@ -125,12 +125,11 @@ and configure the exact DNS records Vercel provides. If both the apex and
 The canonical origin in `app/lib/site-url.ts` is `https://www.neelofar.org`.
 It is used for canonical and share URLs, social metadata, and the sitemap.
 
-Persian pages keep their existing paths under the `app/(fa)` route group.
-The English homepage, About, and Contact pages use `/en`, `/en/about`, and
-`/en/contact`. Each of these pages has reciprocal Persian and English
-alternates, with Persian as the default. Add a path to `bilingualPaths`
-when publishing a corresponding English page. Persian articles, issues,
-tags, and forms are listed in the sitemap at their published URLs.
+The public site is in Dari/Persian. The root layout sets `lang="fa"` and
+`dir="rtl"`, and pages in the `app/(fa)` route group keep their existing
+URLs. The former English landing URLs permanently redirect to their Persian
+counterparts. Persian articles, issues, tags, and forms are listed in the
+sitemap at their published URLs.
 
 For GitHub login at `/admin`, configure the OAuth app's homepage and callback
 for the primary domain using `https://<primary-domain>/api/callback` as the

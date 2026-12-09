@@ -3,7 +3,7 @@ import { absoluteSiteUrl } from "@/app/lib/site-url";
 export default function SiteStructuredData() {
   const url = absoluteSiteUrl("/");
   const publisherId = `${url}#organization`;
-  const brand = { name: "Neelofar", alternateName: "نیلوفر", url };
+  const brand = { name: "نیلوفر", url };
   const data = {
     "@context": "https://schema.org",
     "@graph": [
@@ -11,7 +11,7 @@ export default function SiteStructuredData() {
         "@type": "WebSite",
         "@id": `${url}#website`,
         ...brand,
-        inLanguage: ["fa", "en"],
+        inLanguage: "fa",
         publisher: { "@id": publisherId },
       },
       {

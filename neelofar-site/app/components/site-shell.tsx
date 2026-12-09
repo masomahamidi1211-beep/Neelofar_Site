@@ -8,7 +8,6 @@ import { Menu, Search, X } from "lucide-react";
 import Footer from "./footer";
 import PageFade from "./page-fade";
 import dynamic from "next/dynamic";
-import { bilingualPaths, englishPath } from "@/app/lib/site-url";
 
 // The live search (and its search code) only downloads when someone opens
 // the search box, instead of with every page.
@@ -99,7 +98,6 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const pathname = usePathname();
-  const translatedPath = bilingualPaths.find((path) => path === pathname);
   const searchRef = useRef<HTMLDivElement | null>(null);
   const drawerRef = useRef<HTMLDivElement | null>(null);
 
@@ -150,17 +148,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-3 sm:gap-5">
-            <Link
-              href={englishPath(translatedPath ?? "/")}
-              hrefLang="en"
-              lang="en"
-              dir="ltr"
-              aria-label={translatedPath ? "English" : "English homepage"}
-              className="baru-focus baru-link-hover text-sm font-semibold"
-            >
-              EN
-            </Link>
+          <div className="flex shrink-0 items-center gap-5">
             <button
               type="button"
               aria-label="باز کردن جست‌وجو"
