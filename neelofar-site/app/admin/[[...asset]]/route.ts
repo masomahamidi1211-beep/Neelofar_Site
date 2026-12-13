@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { NextRequest } from "next/server";
@@ -23,11 +24,15 @@ export async function GET(request: NextRequest, context: RouteContext<"/admin/[[
     if (asset.length) return adminRedirect("/admin");
     const message = messages.get(request.nextUrl.searchParams.get("error") ?? "");
     const login = await readFile(path.join(assets, "login.html"), "utf8");
-    return new Response(login.replace("<!-- LOGIN_ERROR -->", message ? `<p role="alert">${message}</p>` : ""), {
+    const nonce = randomBytes(16).toString("base64");
+    const body = login
+      .replace("LOGIN_SCRIPT_NONCE", nonce)
+      .replace("<!-- LOGIN_ERROR -->", message ? `<p role="alert">${message}</p>` : "");
+    return new Response(body, {
       headers: {
         ...adminHeaders,
         "Content-Type": "text/html; charset=utf-8",
-        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+        "Content-Security-Policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`,
       },
     });
   }

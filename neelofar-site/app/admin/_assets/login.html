@@ -11,9 +11,16 @@
     h1 { font-size: clamp(1.25rem, 5vw, 1.55rem); margin: 0 0 1.25rem }
     form { display: grid; gap: 0.9rem }
     label { display: grid; gap: 0.25rem }
+    .password-label { margin-bottom: 0.25rem }
+    .password-field { position: relative }
     input, button { width: 100%; min-height: 2.75rem; border-radius: 0.4rem; font: inherit; padding: 0.45rem 0.65rem }
     input { border: 1px solid #8e8175; background: #fff; color: #241d19 }
     button { border: 0; background: #8c2222; color: #fff; cursor: pointer }
+    .password-field input { padding-left: 3rem }
+    .password-toggle { position: absolute; inset-block: 1px; left: 1px; width: 2.75rem; min-height: 0; padding: 0; border-right: 1px solid #ded3c4; border-radius: 0.35rem 0 0 0.35rem; background: #fffdf8; color: #59483c }
+    .password-toggle:hover { background: #eae6df }
+    .password-toggle:focus-visible { outline-offset: -3px }
+    .password-toggle svg { vertical-align: middle }
     :focus-visible { outline: 3px solid #59417d; outline-offset: 2px }
     [role=alert] { margin: 0 0 0.75rem; padding: 0.55rem 0.75rem; background: #fae5e3; color: #741a1a; border-radius: 0.4rem }
   </style>
@@ -24,9 +31,33 @@
     <!-- LOGIN_ERROR -->
     <form action="/api/admin-login" method="post">
       <label>ایمیل <input name="email" type="email" dir="ltr" autocomplete="username" maxlength="320" required></label>
-      <label>رمز عبور <input name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="1024" required></label>
+      <div>
+        <label class="password-label" for="admin-password">رمز عبور</label>
+        <div class="password-field">
+          <input id="admin-password" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="1024" required>
+          <button class="password-toggle" type="button" aria-controls="admin-password" aria-label="نمایش رمز عبور" hidden>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+              <path id="password-eye-slash" d="m3 3 18 18" style="display:none"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
       <button type="submit">ورود</button>
     </form>
   </main>
+  <script nonce="LOGIN_SCRIPT_NONCE">
+    const password = document.getElementById("admin-password");
+    const toggle = document.querySelector(".password-toggle");
+    const slash = document.getElementById("password-eye-slash");
+    toggle.addEventListener("click", () => {
+      const show = password.type === "password";
+      password.type = show ? "text" : "password";
+      toggle.setAttribute("aria-label", show ? "پنهان کردن رمز عبور" : "نمایش رمز عبور");
+      slash.style.display = show ? "" : "none";
+    });
+    toggle.hidden = false;
+  </script>
 </body>
 </html>
