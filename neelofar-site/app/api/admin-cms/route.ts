@@ -8,8 +8,11 @@ export async function POST(request: NextRequest) {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") {
     return adminJson({ error: "درخواست نامعتبر است." }, 415);
   }
-  const token = process.env.GITHUB_TOKEN;
-  if (!token) return adminJson({ error: "دسترسی گیت‌هاب هنوز پیکربندی نشده است." }, 503);
+  const token = process.env.GITHUB_TOKEN?.trim();
+  if (!token) {
+    console.warn("[admin-cms] GITHUB_TOKEN is missing or blank");
+    return adminJson({ error: "دسترسی گیت‌هاب هنوز پیکربندی نشده است." }, 503);
+  }
   const body = await readAdminBody(request, 4_200_000);
   if (body === null) return adminJson({ error: "درخواست بیش از حد بزرگ یا نامعتبر است." }, 413);
   try {

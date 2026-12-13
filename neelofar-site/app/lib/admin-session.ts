@@ -12,12 +12,25 @@ const sessionSeconds = 8 * 60 * 60;
 const cookieOptions = { httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const;
 
 function credentials() {
-  const { ADMIN_EMAIL: email, ADMIN_PASSWORD: password, SESSION_SECRET: secret } = process.env;
-  if (!email || !password || password.length < 16 || !secret || Buffer.byteLength(secret) < 32) {
-    return null;
+  const email = process.env.ADMIN_EMAIL?.trim() ?? "";
+  const password = process.env.ADMIN_PASSWORD ?? "";
+  const secret = process.env.SESSION_SECRET?.trim() ?? "";
+  const issues: string[] = [];
+  if (!email) issues.push("ADMIN_EMAIL is missing or blank");
+  if (!password.trim()) {
+    issues.push("ADMIN_PASSWORD is missing or blank");
+  } else if (password.length < 16) {
+    issues.push("ADMIN_PASSWORD must be at least 16 characters");
   }
-  return { email, password, secret };
+  if (!secret) {
+    issues.push("SESSION_SECRET is missing or blank");
+  } else if (Buffer.byteLength(secret) < 32) {
+    issues.push("SESSION_SECRET must be at least 32 bytes");
+  }
+  return { config: issues.length ? null : { email, password, secret }, issues };
 }
+
+type AdminCredentials = NonNullable<ReturnType<typeof credentials>["config"]>;
 
 function equal(a: string, b: string) {
   const hash = (value: string) => createHash("sha256").update(value).digest();
@@ -25,14 +38,17 @@ function equal(a: string, b: string) {
 }
 
 export function checkCredentials(email: string, password: string) {
-  const config = credentials();
-  if (!config) return "unavailable";
+  const { config, issues } = credentials();
+  if (!config) {
+    console.warn("[admin-login] Invalid server configuration:", issues.join("; "));
+    return "unavailable";
+  }
   const emailMatches = equal(email, config.email);
   const passwordMatches = equal(password, config.password);
   return emailMatches && passwordMatches ? "valid" : "invalid";
 }
 
-function signature(payload: string, config: NonNullable<ReturnType<typeof credentials>>) {
+function signature(payload: string, config: AdminCredentials) {
   // Credential rotation invalidates existing sessions as well as new logins.
   return createHmac("sha256", config.secret)
     .update(JSON.stringify(["neelofar-admin-v1", config.email, config.password, payload]))
@@ -40,7 +56,7 @@ function signature(payload: string, config: NonNullable<ReturnType<typeof creden
 }
 
 export function hasAdminSession(request: NextRequest) {
-  const config = credentials();
+  const { config } = credentials();
   const token = request.cookies.get(cookieName)?.value;
   if (!config || !token) return false;
   const match = /^(\d{10})\.([a-zA-Z0-9_-]{22})\.([a-zA-Z0-9_-]{43})$/.exec(token);
@@ -55,7 +71,7 @@ export function adminRedirect(path: string) {
 }
 
 export function startAdminSession() {
-  const config = credentials();
+  const { config } = credentials();
   if (!config) return adminRedirect("/admin?error=unavailable");
   const expiration = Math.floor(Date.now() / 1000) + sessionSeconds;
   const payload = `${expiration}.${randomBytes(16).toString("base64url")}`;

@@ -89,9 +89,9 @@ server-only values to the Production environment and redeploy.
 
 | Variable | Value |
 | --- | --- |
-| `ADMIN_EMAIL` | The one allowed email address. The login matches the configured value exactly. |
+| `ADMIN_EMAIL` | The one allowed email address. The login matches it exactly after surrounding whitespace is removed from the configured value. |
 | `ADMIN_PASSWORD` | A unique, randomly generated password of at least 16 characters. |
-| `SESSION_SECRET` | A random signing secret of at least 32 bytes. Generate one with `openssl rand -hex 32` or a password manager. |
+| `SESSION_SECRET` | A random signing secret of at least 32 bytes after trimming surrounding whitespace. Generate one with `openssl rand -hex 32` or a password manager. |
 | `GITHUB_TOKEN` | A fine-grained GitHub personal access token restricted to `masomahamidi1211-beep/Neelofar_Site`, with repository **Contents: Read and write**. The token account must be permitted to push to `master`. |
 
 Use `/admin` to sign in. The session expires after eight hours. The **خروج**
@@ -99,6 +99,15 @@ button clears the browser cookie. Changing the password or signing secret
 invalidates all existing sessions on the redeployed instance. CMS publishing
 commits to `master` as the GitHub token account. GitHub branch requirements
 still apply.
+
+If the login page says «ورود به پنل هنوز پیکربندی نشده است.», submit the
+form on the current Production deployment and inspect its Vercel runtime
+logs for `[admin-login]`. The log identifies missing or short variables
+without recording their values. Confirm that the variables are assigned to
+Production and that the deployment was created after their last change.
+`GITHUB_TOKEN` is checked when the editor accesses GitHub. The publishing
+endpoint targets the repository named above and does not require
+`GITHUB_OWNER` or `GITHUB_REPO`.
 
 Configure a Vercel Firewall rate limit on `POST /api/admin-login`, for example
 10 requests per client IP in 15 minutes. The application also limits attempts
