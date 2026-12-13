@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fa-AF" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ورود به پنل مدیریت نیلوفر</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 1rem; background: #eae6df; color: #241d19; font: 1rem/1.7 Tahoma, sans-serif }
+    main { width: min(100%, 26rem); background: #fffdf8; border: 1px solid #ded3c4; border-radius: 1rem; padding: clamp(1.25rem, 5vw, 2rem) }
+    h1 { font-size: clamp(1.25rem, 5vw, 1.55rem); margin: 0 0 1.25rem }
+    form { display: grid; gap: 0.9rem }
+    label { display: grid; gap: 0.25rem }
+    input, button { width: 100%; min-height: 2.75rem; border-radius: 0.4rem; font: inherit; padding: 0.45rem 0.65rem }
+    input { border: 1px solid #8e8175; background: #fff; color: #241d19 }
+    button { border: 0; background: #8c2222; color: #fff; cursor: pointer }
+    :focus-visible { outline: 3px solid #59417d; outline-offset: 2px }
+    [role=alert] { margin: 0 0 0.75rem; padding: 0.55rem 0.75rem; background: #fae5e3; color: #741a1a; border-radius: 0.4rem }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ورود به پنل مدیریت نیلوفر</h1>
+    <!-- LOGIN_ERROR -->
+    <form action="/api/admin-login" method="post">
+      <label>ایمیل <input name="email" type="email" dir="ltr" autocomplete="username" maxlength="320" required></label>
+      <label>رمز عبور <input name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="1024" required></label>
+      <button type="submit">ورود</button>
+    </form>
+  </main>
+</body>
+</html>

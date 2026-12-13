@@ -73,8 +73,7 @@ save is a commit to `master`, and Vercel redeploys the site automatically
 - **تنظیمات ← پیوندهای فرم ثبت‌نام** — `content/forms.json`.
 - Uploaded images and PDFs go to `public/uploads/` (served at `/uploads/...`).
 
-The configuration is `public/admin/config.yml`; the GitHub connection is set
-in `public/admin/index.html`.
+Decap configuration and editor assets are in `app/admin/_assets/` and are served by the authenticated `/admin` route.
 
 **Article text** opens in markdown mode, which keeps existing footnote marks
 (`<sup class="fn-ref">`), figures and bold text exactly as they are. Avoid
@@ -83,32 +82,37 @@ switching older articles to rich-text mode — it can drop that markup.
 **Careful:** `scripts/extract-special-issue.py` regenerates the special-issue
 articles from the Word file and would overwrite edits made in the CMS.
 
-### One-time login setup (GitHub OAuth app)
+### Vercel login and publishing setup
 
-Login uses GitHub, through this site's own `/api/auth` and `/api/callback`
-routes. To turn it on:
+In Vercel Dashboard → Project Settings → Environment Variables, add these
+server-only values to the Production environment and redeploy.
 
-1. On GitHub (as the repository owner), go to **Settings → Developer settings →
-   OAuth Apps → New OAuth App** and enter:
-   - Application name: `Neelofar CMS`
-   - Homepage URL: `https://neelofar-site.vercel.app`
-   - Authorization callback URL: `https://neelofar-site.vercel.app/api/callback`
-2. Create it, then click **Generate a new client secret**.
-3. In Vercel → the `neelofar-site` project → **Settings → Environment
-   Variables**, add (for Production):
-   - `GITHUB_OAUTH_CLIENT_ID` = the app's Client ID
-   - `GITHUB_OAUTH_CLIENT_SECRET` = the client secret
-4. Redeploy once (Deployments → ⋯ → Redeploy) so the new variables apply.
+| Variable | Value |
+| --- | --- |
+| `ADMIN_EMAIL` | The one allowed email address. The login matches the configured value exactly. |
+| `ADMIN_PASSWORD` | A unique, randomly generated password of at least 16 characters. |
+| `SESSION_SECRET` | A random signing secret of at least 32 bytes. Generate one with `openssl rand -hex 32` or a password manager. |
+| `GITHUB_TOKEN` | A fine-grained GitHub personal access token restricted to `masomahamidi1211-beep/Neelofar_Site`, with repository **Contents: Read and write**. The token account must be permitted to push to `master`. |
 
-Anyone who should edit needs **write access** to the GitHub repository
-(Settings → Collaborators). If the site moves to another domain, add that
-domain's `/api/callback` to the OAuth app.
+Use `/admin` to sign in. The session expires after eight hours. The **خروج**
+button clears the browser cookie. Changing the password or signing secret
+invalidates all existing sessions on the redeployed instance. CMS publishing
+commits to `master` as the GitHub token account. GitHub branch requirements
+still apply.
 
-### Editing locally without logging in
+Configure a Vercel Firewall rate limit on `POST /api/admin-login`, for example
+10 requests per client IP in 15 minutes. The application also limits attempts
+on a warm instance, while the firewall applies a shared limit across instances.
 
-Run the site (`npm run dev`) and, from the repository root (the folder
-above `neelofar-site`), `npx decap-server`. Then open
-`http://localhost:3000/admin` — edits are written straight to your local files.
+The CMS accepts JPEG, PNG, WebP, GIF, AVIF and PDF uploads. Keep individual
+uploads under 3 MB and the combined Decap media library under 3.15 MB for
+Vercel's JSON response limit. Files already served from `public/images` and
+`public/docs` are separate from that library.
+
+For local authentication testing, set the first three variables in the shell
+or an ignored `.env.local` and use `http://localhost:3000/admin`. Supply
+`GITHUB_TOKEN` only when you intend to let the local editor access the real
+repository.
 
 ## Production hosting and custom domain
 
@@ -130,8 +134,3 @@ The public site is in Dari/Persian. The root layout sets `lang="fa"` and
 URLs. The former English landing URLs permanently redirect to their Persian
 counterparts. Persian articles, issues, tags, and forms are listed in the
 sitemap at their published URLs.
-
-For GitHub login at `/admin`, configure the OAuth app's homepage and callback
-for the primary domain using `https://<primary-domain>/api/callback` as the
-callback URL. If you create a new OAuth app, update both GitHub OAuth variables
-in Vercel's Production environment before redeploying.

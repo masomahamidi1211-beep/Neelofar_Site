@@ -1,14 +1,13 @@
-# Decap CMS configuration for the Neelofar site (served at /admin).
-# The GitHub backend (repo, branch, login endpoint) is set in index.html so
-# the login works on any domain the site is served from.
-#
-# The git repository root is the parent folder, so every path below starts
-# with neelofar-site/.
-
-# Edit against the local files with `npx decap-server` (run from the repo
-# root) while `npm run dev` is running -- no GitHub login needed locally.
-local_backend: true
-
+# Decap sends content operations to the authenticated same-origin API.
+backend:
+  name: proxy
+  branch: master
+  proxy_url: /api/admin-cms
+  commit_messages:
+    create: "CMS: افزودن «{{slug}}»"
+    update: "CMS: ویرایش «{{slug}}»"
+    uploadMedia: "CMS: بارگذاری {{path}}"
+    deleteMedia: "CMS: حذف {{path}}"
 locale: fa
 logo_url: /logo.png
 

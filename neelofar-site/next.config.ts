@@ -48,8 +48,6 @@ const nextConfig: NextConfig = {
       { source: "/en", destination: "/", permanent: true },
       { source: "/en/about", destination: "/about", permanent: true },
       { source: "/en/contact", destination: "/contact", permanent: true },
-      // Content editor (Decap CMS) lives at public/admin/index.html.
-      { source: "/admin", destination: "/admin/index.html", permanent: false },
       // First special issue: its pieces used to open in a PDF reader at
       // /special/vizhe-nameh-avval/{n}; they are now regular article pages.
       ...firstIssueRedirects(),
