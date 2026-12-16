@@ -17,6 +17,19 @@ export class CmsError extends Error {
   }
 }
 
+export function cmsGithubToken() {
+  const token = process.env.GITHUB_TOKEN?.trim();
+  if (!token || !/^[a-zA-Z0-9_-]+$/.test(token)) {
+    console.warn("[admin-cms] Invalid GitHub configuration", {
+      reason: token ? "malformed-token" : "missing-token", repository, branch,
+    });
+    throw new CmsError(503, token
+      ? "قالب GITHUB_TOKEN نامعتبر است. فقط مقدار توکن را در Vercel وارد کنید."
+      : "GITHUB_TOKEN در تنظیمات محیط Vercel وارد نشده است.");
+  }
+  return token;
+}
+
 function invalid(): never {
   throw new CmsError(400, "درخواست ویرایش نامعتبر است.");
 }
@@ -76,6 +89,8 @@ function message(value: unknown, fallback: string) {
 }
 
 async function github<T>(token: string, endpoint: string, method = "GET", body?: unknown): Promise<T> {
+  const operation = endpoint.startsWith("/contents/") ? "/contents" : endpoint.replace(/\/[a-f0-9]{40}$/, "/:sha");
+  const context = { repository, branch, method, operation };
   const response = await fetch(repository + endpoint, {
     method,
     headers: {
@@ -88,15 +103,49 @@ async function github<T>(token: string, endpoint: string, method = "GET", body?:
     cache: "no-store",
     redirect: "error",
     signal: AbortSignal.timeout(12_000),
+  }).catch((error: unknown) => {
+    const name = error instanceof Error ? error.name : "";
+    const timeout = name === "TimeoutError" || name === "AbortError";
+    console.error("[admin-cms] GitHub request failed", { ...context, timeout });
+    throw new CmsError(timeout ? 504 : 502, timeout
+      ? "زمان انتظار برای پاسخ گیت‌هاب پایان یافت. دوباره کوشش کنید."
+      : "ارتباط شبکه با گیت‌هاب برقرار نشد. دوباره کوشش کنید.");
   });
   if (!response.ok) {
-    if (response.status === 404) throw new CmsError(404, "فایل یا مخزن پیدا نشد.");
-    if (method === "PATCH" && [409, 422].includes(response.status)) {
-      throw new CmsError(409, "انتشار انجام نشد. صفحه را تازه کنید و دوباره کوشش کنید یا دسترسی شاخه را بررسی کنید.");
+    const { status } = response;
+    const detail = await response.json().catch(() => null);
+    const message = typeof detail?.message === "string" ? detail.message : "";
+    const limited = status === 429 || (status === 403 &&
+      (response.headers.get("x-ratelimit-remaining") === "0" || response.headers.has("retry-after") || /rate limit/i.test(message)));
+    const protectedBranch = method === "PATCH" && /protect|repository rule/i.test(message);
+    console.warn("[admin-cms] GitHub rejected request", {
+      ...context, status, limited, protectedBranch, requestId: response.headers.get("x-github-request-id"),
+    });
+    if (status === 401) throw new CmsError(502, "گیت‌هاب GITHUB_TOKEN را نپذیرفت. توکن منقضی یا لغوشده را در Vercel جایگزین کنید.");
+    if (limited) throw new CmsError(429, "سقف درخواست‌های گیت‌هاب پر شده است. کمی صبر کنید و دوباره کوشش کنید.");
+    if (protectedBranch) throw new CmsError(403, "قواعد شاخهٔ master انتشار مستقیم را رد کرد. تنظیمات محافظت شاخه را در گیت‌هاب بررسی کنید.");
+    if (status === 403) throw new CmsError(403, "گیت‌هاب دسترسی توکن را رد کرد. دسترسی به Neelofar_Site و مجوز Contents: Read and write را بررسی کنید.");
+    if (status === 404) {
+      if (!endpoint) throw new CmsError(502, "مخزن Neelofar_Site پیدا نشد یا توکن به آن دسترسی ندارد.");
+      if (endpoint.startsWith("/git/ref")) {
+        await github(token, "");
+        throw new CmsError(502, "شاخهٔ master پیدا نشد یا توکن به محتوای آن دسترسی ندارد.");
+      }
+      if (endpoint.startsWith("/contents/")) throw new CmsError(404, "مسیر فایل در شاخهٔ master پیدا نشد.");
+      throw new CmsError(502, "گیت‌هاب به داده‌های گیت دسترسی نداد. دسترسی مخزن و مجوز Contents توکن را بررسی کنید.");
     }
-    throw new CmsError(502, "ارتباط با گیت‌هاب برقرار نشد. دسترسی توکن را بررسی کنید.");
+    if (method === "PATCH" && [409, 422].includes(status)) {
+      throw new CmsError(409, "شاخه هم‌زمان تغییر کرده یا گیت‌هاب به‌روزرسانی آن را رد کرده است. صفحه را تازه کنید و دوباره کوشش کنید.");
+    }
+    if (status === 422) throw new CmsError(422, "گیت‌هاب داده‌های انتشار را نپذیرفت. نام و مسیر فایل‌ها را بررسی کنید.");
+    throw new CmsError(502, `گیت‌هاب با خطای ${status} پاسخ داد. دوباره کوشش کنید.`);
   }
-  return response.json() as Promise<T>;
+  return response.json().catch(() => {
+    console.error("[admin-cms] Invalid GitHub response", {
+      ...context, status: response.status, requestId: response.headers.get("x-github-request-id"),
+    });
+    throw new CmsError(502, "پاسخ گیت‌هاب قابل خواندن نبود. دوباره کوشش کنید.");
+  }) as Promise<T>;
 }
 
 function contents(path: string, ref: string) {
