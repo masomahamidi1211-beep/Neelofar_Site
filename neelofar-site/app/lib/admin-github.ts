@@ -12,7 +12,7 @@ type FileInfo = { name: string; path: string; sha: string; size: number; type: s
 type TreeFile = { path: string; type: "blob"; mode: "100644"; content?: string; sha?: string | null };
 
 export class CmsError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public code = "cms_error") {
     super(message);
   }
 }
@@ -25,13 +25,13 @@ export function cmsGithubToken() {
     });
     throw new CmsError(503, token
       ? "قالب GITHUB_TOKEN نامعتبر است. فقط مقدار توکن را در Vercel وارد کنید."
-      : "GITHUB_TOKEN در تنظیمات محیط Vercel وارد نشده است.");
+      : "GITHUB_TOKEN در تنظیمات محیط Vercel وارد نشده است.", token ? "github_token_malformed" : "github_token_missing");
   }
   return token;
 }
 
 function invalid(): never {
-  throw new CmsError(400, "درخواست ویرایش نامعتبر است.");
+  throw new CmsError(400, "ساختار یا داده‌های درخواست ویرایش نامعتبر است.", "cms_invalid_payload");
 }
 
 function object(value: unknown): ObjectData {
@@ -54,12 +54,12 @@ function filePath(value: unknown, folder: string, extension: RegExp): value is s
 function contentPath(value: unknown): string {
   if (typeof value === "string" && settings.has(value)) return value;
   if (filePath(value, articles, /\.md$/)) return value;
-  return invalid();
+  throw new CmsError(400, "مسیر مقاله یا فایل تنظیمات برای ویرایش مجاز نیست.", "cms_content_path");
 }
 
 function mediaPath(value: unknown): string {
   if (filePath(value, uploads, mediaExtension)) return value;
-  return invalid();
+  throw new CmsError(400, "نام، مسیر یا پسوند فایل رسانه معتبر نیست.", "cms_media_path");
 }
 
 function asset(value: unknown) {
@@ -68,7 +68,10 @@ function asset(value: unknown) {
   const content = file.content;
   if (file.encoding !== "base64" || typeof content !== "string" || !content) invalid();
   const bytes = Buffer.from(content, "base64");
-  if (bytes.length > mediaLimit || bytes.toString("base64") !== content) invalid();
+  if (bytes.length > mediaLimit) {
+    throw new CmsError(413, "حجم هر فایل رسانه باید حداکثر ۳ مگابایت باشد.", "cms_media_size");
+  }
+  if (bytes.toString("base64") !== content) invalid();
   const extension = path.split(".").pop()?.toLowerCase();
   const header = bytes.toString("ascii", 0, 16);
   const valid = {
@@ -80,7 +83,9 @@ function asset(value: unknown) {
     avif: /^ftypavi[fs]/.test(header.slice(4)),
     pdf: header.startsWith("%PDF-"),
   };
-  if (!extension || !valid[extension as keyof typeof valid]) invalid();
+  if (!extension || !valid[extension as keyof typeof valid]) {
+    throw new CmsError(400, "محتوای فایل رسانه با پسوند آن سازگار نیست.", "cms_media_format");
+  }
   return { path, content };
 }
 
@@ -96,6 +101,7 @@ async function github<T>(token: string, endpoint: string, method = "GET", body?:
     headers: {
       Accept: "application/vnd.github+json",
       Authorization: `Bearer ${token}`,
+      "User-Agent": "Neelofar-CMS",
       "X-GitHub-Api-Version": "2022-11-28",
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
     },
@@ -117,21 +123,40 @@ async function github<T>(token: string, endpoint: string, method = "GET", body?:
     const message = typeof detail?.message === "string" ? detail.message : "";
     const limited = status === 429 || (status === 403 &&
       (response.headers.get("x-ratelimit-remaining") === "0" || response.headers.has("retry-after") || /rate limit/i.test(message)));
-    const protectedBranch = method === "PATCH" && /protect|repository rule/i.test(message);
+    const protectedBranch = method === "PATCH" && /protected branch|repository rule|GH006|GH013/i.test(message);
+    const ssoRequired = /^required\b/i.test(response.headers.get("x-github-sso") ?? "");
+    const permissionHint = response.headers.get("x-accepted-github-permissions") ?? "";
+    const contentsPermission = /\bcontents=(?:read|write)\b/i.exec(permissionHint)?.[0];
     console.warn("[admin-cms] GitHub rejected request", {
-      ...context, status, limited, protectedBranch, requestId: response.headers.get("x-github-request-id"),
+      ...context, status, limited, protectedBranch, ssoRequired, contentsPermission,
+      requestId: response.headers.get("x-github-request-id"),
     });
-    if (status === 401) throw new CmsError(502, "گیت‌هاب GITHUB_TOKEN را نپذیرفت. توکن منقضی یا لغوشده را در Vercel جایگزین کنید.");
+    if (status === 401 || (status === 403 && /bad credentials|(?:token|authentication).*(?:expired|revoked)/i.test(message))) {
+      throw new CmsError(502, "گیت‌هاب GITHUB_TOKEN را نپذیرفت. توکن نامعتبر، منقضی یا لغوشده را در Vercel جایگزین کنید.", "github_token_rejected");
+    }
     if (limited) throw new CmsError(429, "سقف درخواست‌های گیت‌هاب پر شده است. کمی صبر کنید و دوباره کوشش کنید.");
-    if (protectedBranch) throw new CmsError(403, "قواعد شاخهٔ master انتشار مستقیم را رد کرد. تنظیمات محافظت شاخه را در گیت‌هاب بررسی کنید.");
-    if (status === 403) throw new CmsError(403, "گیت‌هاب دسترسی توکن را رد کرد. دسترسی به Neelofar_Site و مجوز Contents: Read and write را بررسی کنید.");
+    if (ssoRequired) throw new CmsError(403, "گیت‌هاب برای دسترسی این توکن به مخزن تأیید SSO می‌خواهد.", "github_sso_required");
+    if (protectedBranch) throw new CmsError(403, "قواعد شاخهٔ master انتشار مستقیم را رد کرد. تنظیمات محافظت شاخه را در گیت‌هاب بررسی کنید.", "github_branch_protected");
+    if (status === 403) {
+      throw new CmsError(403, method === "GET"
+        ? "گیت‌هاب خواندن مخزن Neelofar_Site را رد کرد. انتخاب مخزن، مجوز خواندن Contents و محدودیت‌های حساب را بررسی کنید."
+        : "گیت‌هاب نوشتن در Neelofar_Site را رد کرد. دسترسی نوشتن حساب و مجوز Contents: Read and write توکن را بررسی کنید.",
+      method === "GET" ? "github_repository_read_denied" : "github_repository_write_denied");
+    }
     if (status === 404) {
-      if (!endpoint) throw new CmsError(502, "مخزن Neelofar_Site پیدا نشد یا توکن به آن دسترسی ندارد.");
+      if (!endpoint) throw new CmsError(502, "مخزن Neelofar_Site پیدا نشد یا توکن به آن دسترسی ندارد.", "github_repository_unavailable");
+      if (method !== "GET") {
+        await head(token);
+        throw new CmsError(403, "گیت‌هاب مسیر نوشتن را در دسترس قرار نداد. دسترسی نوشتن حساب و مجوز Contents: Read and write توکن را بررسی کنید.", "github_repository_write_unavailable");
+      }
       if (endpoint.startsWith("/git/ref")) {
         await github(token, "");
-        throw new CmsError(502, "شاخهٔ master پیدا نشد یا توکن به محتوای آن دسترسی ندارد.");
+        throw new CmsError(502, "شاخهٔ master پیدا نشد یا توکن به محتوای آن دسترسی ندارد.", "github_branch_unavailable");
       }
-      if (endpoint.startsWith("/contents/")) throw new CmsError(404, "مسیر فایل در شاخهٔ master پیدا نشد.");
+      if (endpoint.startsWith("/contents/")) {
+        if (endpoint.endsWith("?ref=" + branch)) await head(token);
+        throw new CmsError(404, "مسیر فایل در شاخهٔ master پیدا نشد.", "github_file_missing");
+      }
       throw new CmsError(502, "گیت‌هاب به داده‌های گیت دسترسی نداد. دسترسی مخزن و مجوز Contents توکن را بررسی کنید.");
     }
     if (method === "PATCH" && [409, 422].includes(status)) {
@@ -225,7 +250,9 @@ async function writeCommit(
 export async function runCmsAction(token: string, payload: unknown) {
   const { action, params: input, branch: requestBranch } = object(payload);
   const params = object(input);
-  if (requestBranch !== branch || params.branch !== branch) invalid();
+  if (requestBranch !== branch || params.branch !== branch) {
+    throw new CmsError(400, "شاخهٔ درخواست CMS باید master باشد.", "cms_branch_mismatch");
+  }
 
   switch (action) {
     case "getEntry":

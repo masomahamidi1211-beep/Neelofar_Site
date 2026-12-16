@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     const image = await readCmsImage(cmsGithubToken(), name);
     return new Response(image.bytes, { headers: { ...adminHeaders, "Content-Type": image.type } });
   } catch (error) {
-    if (error instanceof CmsError) return adminJson({ error: error.message }, error.status);
+    if (error instanceof CmsError) return adminJson({ error: error.message, code: error.code }, error.status);
     return adminJson({ error: "ارتباط با گیت‌هاب برقرار نشد." }, 502);
   }
 }
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
   try {
     return adminJson(await runCmsAction(cmsGithubToken(), payload));
   } catch (error) {
-    if (error instanceof CmsError) return adminJson({ error: error.message }, error.status);
+    if (error instanceof CmsError) return adminJson({ error: error.message, code: error.code }, error.status);
     return adminJson({ error: "ارتباط با گیت‌هاب برقرار نشد." }, 502);
   }
 }
