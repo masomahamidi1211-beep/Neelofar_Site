@@ -26,7 +26,8 @@ function coverAsset(getAsset) {
     if (!url) return "";
     if (/^\/uploads\/[^/]+$/.test(url)) {
       const name = decodeImageSegment(url.slice("/uploads/".length));
-      const asset = getAsset(value, field);
+      // A relative filename lets Decap look up the draft by its repository path.
+      const asset = getAsset(name, field);
       if (asset?.url?.startsWith("blob:") && asset.path !== "empty.svg") return asset;
       return "/api/admin-cms?image=" + encodeURIComponent(name);
     }
