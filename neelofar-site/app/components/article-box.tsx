@@ -23,9 +23,7 @@ export type BaruArticle = {
 const DEFAULT_POSITION = "50% 20%";
 
 function BoxImage({ article, className }: { article: BaruArticle; className: string }) {
-  // Force a fallback for sarsakhan to guarantee book-30.png renders in lists/grids
-  const isSarsokhan = article.slug.includes("sarsokhan") || article.title.includes("سرسخن");
-  const resolvedImage = article.image || (isSarsokhan ? "/images/madaran/book-30.png" : null);
+  const resolvedImage = article.image;
 
   if (!resolvedImage) return null;
 
@@ -128,7 +126,6 @@ export function ArticleBox({
 
   if (variant === "photo-top") {
     const compact = size === "compact";
-    const toneAspect = size === "featured" ? "aspect-[3/2]" : "aspect-[4/3]";
     const titleSize =
       size === "featured" ? "text-3xl sm:text-4xl" : compact ? "text-xl sm:text-2xl xl:text-xl" : "text-2xl sm:text-3xl";
     const bodyPadding = compact ? "p-5 sm:p-6 xl:p-4" : "p-5 sm:p-6";
@@ -145,7 +142,7 @@ export function ArticleBox({
         {/* Fixed-ratio image area, kept even when an article has no image, so
             every card in a row starts its text at the same height. */}
         <div className={`shrink-0 overflow-hidden ${tone ? `${TONE_BG[tone]} p-3` : ""}`}>
-          <div className={`w-full overflow-hidden ${tone ? toneAspect : "aspect-[16/9] bg-[var(--cream)]"}`}>
+          <div className={`aspect-[4/3] w-full overflow-hidden ${tone ? "" : "bg-[var(--cream)]"}`}>
             <BoxImage article={article} className="h-full w-full object-cover" />
           </div>
         </div>

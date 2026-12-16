@@ -35,7 +35,7 @@ function filePath(value: unknown, folder: string, extension: RegExp): value is s
   if (typeof value !== "string" || !value.startsWith(folder + "/")) return false;
   const name = value.slice(folder.length + 1);
   return !name.startsWith(".") && Buffer.byteLength(name) <= 255
-    && !/[/\\%\x00-\x1f\x7f]/.test(name) && extension.test(name);
+    && !/[/\\\x00-\x1f\x7f]/.test(name) && extension.test(name);
 }
 
 function contentPath(value: unknown): string {

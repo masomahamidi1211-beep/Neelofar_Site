@@ -10,21 +10,16 @@ import { imgAttrs } from "../lib/img";
  * load it at once with high priority instead of lazily. */
 export function WideRow({ article, priority = false }: { article: BaruArticle; priority?: boolean }) {
   const href = article.href ?? `/notes/${article.slug}`;
-  // Determine if this article is سرسخن
-  const isSarsokhan =
-    article.slug.includes("sarsokhan") || article.title.includes("سرسخن");
-
-  // اگر تصویر در مقاله (مثل فایل سارِسخن) تعریف شده بود، از همان استفاده کن، در غیر این صورت از پیش‌فرض استفاده کن
-  const initialSrc = article.image || (isSarsokhan ? "/images/madaran/book-30.png" : "/images/zan-0.png");
+  const initialSrc = article.image;
 
   // If the image fails to load, fall back to the default once. Remembering
   // WHICH src failed (instead of syncing state in an effect) means a new
   // article prop automatically starts fresh with its own image.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const imgSrc = failedSrc === initialSrc ? "/images/zan-0.png" : initialSrc;
+  const imgSrc = initialSrc && (failedSrc === initialSrc ? "/images/zan-0.png" : initialSrc);
 
   const handleImageError = () => {
-    if (imgSrc !== "/images/zan-0.png") setFailedSrc(initialSrc);
+    if (initialSrc && imgSrc !== "/images/zan-0.png") setFailedSrc(initialSrc);
   };
 
   return (
@@ -55,23 +50,25 @@ export function WideRow({ article, priority = false }: { article: BaruArticle; p
       </div>
 
       {/* 2. STICKER IMAGE CONTAINER (Left Side in RTL) */}
-      <div className="w-full md:w-5/12 flex justify-center items-center p-2 shrink-0 order-2 md:order-2">
-        <img
-          src={imgSrc}
-          {...imgAttrs(imgSrc, "(min-width: 768px) 400px, 90vw")}
-          alt=""
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
-          decoding={priority ? "sync" : "async"}
-          onError={handleImageError}
-          style={{ objectPosition: article.imagePosition ?? "50% 20%" }}
-          className="aspect-[4/3] h-auto w-full max-w-[360px] md:max-w-[400px] object-cover
-                     filter drop-shadow-[0_0_4px_rgba(255,255,255,1)] 
-                     drop-shadow-[0_0_12px_rgba(255,255,255,0.95)] 
-                     drop-shadow-[0_10px_20px_rgba(42,36,33,0.15)]
-                     transform -rotate-1 group-hover:rotate-0 transition-all duration-300"
-        />
-      </div>
+      {imgSrc && (
+        <div className="w-full md:w-5/12 flex justify-center items-center p-2 shrink-0 order-2 md:order-2">
+          <img
+            src={imgSrc}
+            {...imgAttrs(imgSrc, "(min-width: 768px) 400px, 90vw")}
+            alt=""
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding={priority ? "sync" : "async"}
+            onError={handleImageError}
+            style={{ objectPosition: article.imagePosition ?? "50% 20%" }}
+            className="aspect-[4/3] h-auto w-full max-w-[360px] md:max-w-[400px] object-cover
+                       filter drop-shadow-[0_0_4px_rgba(255,255,255,1)]
+                       drop-shadow-[0_0_12px_rgba(255,255,255,0.95)]
+                       drop-shadow-[0_10px_20px_rgba(42,36,33,0.15)]
+                       transform -rotate-1 group-hover:rotate-0 transition-all duration-300"
+          />
+        </div>
+      )}
     </Link>
   );
 }

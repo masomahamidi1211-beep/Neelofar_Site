@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { marked } from "marked";
+import { featuredImagePosition, featuredImageUrl } from "../../public/featured-image.mjs";
 import { toPersianDigits } from "./date";
 
 const contentDir = path.join(process.cwd(), "content");
@@ -139,10 +140,7 @@ function articleFromFile(slug: string, fullPath: string): Article {
   const wordCount = countWords(body);
 
   const titleStr = typeof data.title === "string" ? data.title : "";
-  const isSarsokhan = slug.includes("sarsokhan") || titleStr.includes("سرسخن");
-  const resolvedImage = typeof data.image === "string" 
-    ? data.image 
-    : (isSarsokhan ? "/images/madaran/book-30.png" : null);
+  const resolvedImage = featuredImageUrl(data.image);
 
   const rawTags = Array.isArray(data.tags) ? data.tags : [];
   const defaultTags = rawTags.length > 0 
@@ -168,7 +166,7 @@ function articleFromFile(slug: string, fullPath: string): Article {
     wordCount,
     readingTimeMinutes: Math.max(1, Math.round(wordCount / 200)),
     image: resolvedImage,
-    imagePosition: typeof data.imagePosition === "string" ? data.imagePosition : null,
+    imagePosition: featuredImagePosition(data.imagePosition),
     imageAlt: typeof data.imageAlt === "string" ? data.imageAlt : null,
     subtitle: Array.isArray(data.subtitle) ? data.subtitle : null,
     tags: defaultTags,

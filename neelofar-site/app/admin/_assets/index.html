@@ -78,6 +78,9 @@
       [dir="rtl"] [class*="-SidebarNavLink"]:active { border-right-color: #4863c6; }
       .cms-editor-raw button:disabled { display: none }
       .cms-editor-visual [data-slate-editor] { direction: rtl; text-align: start }
+      .cms-cover div:has(> img[role="presentation"]) { height: auto; max-height: none; width: 100%; max-width: 24rem }
+      .cms-cover img[role="presentation"] { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 20% }
+      .cms-cover img[data-unavailable] { visibility: hidden }
     </style>
   </head>
   <body>
@@ -87,6 +90,6 @@
     <script src="/admin/bootstrap.js"></script>
     <script src="https://unpkg.com/decap-cms@3.17.3/dist/decap-cms.js" integrity="sha384-RWRzuHfiZSWCt3nEvG7B0v3cMgM1C2UuJmgBSL92GQh4uXmNSkbcthql/mNBqvjr" crossorigin="anonymous"></script>
     <script src="/admin/paste.js"></script>
-    <script src="/admin/editor.js"></script>
+    <script type="module" src="/admin/editor.js"></script>
   </body>
 </html>

@@ -12,6 +12,7 @@ import {
 import { formatJalaliDate, toPersianDigits } from "@/app/lib/date";
 import { ShareIcons } from "@/app/components/share-icons";
 import { imgAttrs, enhanceBodyImages } from "@/app/lib/img";
+import { featuredImageUrl } from "@/public/featured-image.mjs";
 import ArticleBody from "@/app/components/article-body";
 import { isSarsokhanTitle } from "@/app/lib/sarsokhan-title";
 import { siteOrigin } from "@/app/lib/site-url";
@@ -62,7 +63,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     notFound();
   }
 
-  const showCoverAtTop = Boolean(article.image) && !article.body.includes(article.image as string);
+  const hasInlineCover = article.image && Array.from(
+    article.body.matchAll(/<img\b[^>]*\s+src=(["'])(.*?)\1/gi),
+  ).some(([, , src]) => featuredImageUrl(src) === article.image);
+  const coverAtTop = hasInlineCover ? null : article.image;
 
   // Sidebar: the pinned list from content/homepage.json ("sidebar", editable
   // at /admin), in that order, leaving out the article being read. If no
@@ -114,10 +118,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
           {/* Cover: same 4:3 landscape crop (and crop position) as the
               article's cards, so it never shows as a tall portrait. */}
-          {showCoverAtTop && (
+          {coverAtTop && (
             <div className="mt-8 aspect-[4/3] w-full overflow-hidden bg-[#f3ede2]">
               <img
-                src={article.image as string}
+                src={coverAtTop}
                 {...imgAttrs(article.image, "(min-width: 1024px) 700px, 100vw")}
                 fetchPriority="high"
                 alt={`${article.imageAlt ?? article.title}`}

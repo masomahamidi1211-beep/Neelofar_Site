@@ -1,3 +1,5 @@
+import { decodeImageSegment, featuredImagePosition, featuredImageUrl } from "/featured-image.mjs";
+
 // Keep CommonMark soft breaks visible when entering the rich-text editor.
 CMS.registerRemarkPlugin(function preserveLines() {
   function visit(node) {
@@ -20,22 +22,36 @@ const imageWidget = CMS.getWidget("image");
 
 function coverAsset(getAsset) {
   return (value, field) => {
-    if (typeof value === "string" && /^\/?images\//.test(value)) {
-      return new URL("/" + value.replace(/^\//, ""), location.origin).href;
-    }
-    const asset = getAsset(value, field);
-    // Decap initially returns an empty placeholder while it loads a committed
-    // upload. Keep draft Blob URLs and give committed uploads a stable URL.
-    if (typeof value === "string" && /^\/?uploads\/[^/]+$/.test(value) && asset?.path === "empty.svg") {
-      const name = value.split("/").pop();
+    const url = featuredImageUrl(value);
+    if (!url) return "";
+    if (/^\/uploads\/[^/]+$/.test(url)) {
+      const name = decodeImageSegment(url.slice("/uploads/".length));
+      const asset = getAsset(value, field);
+      if (asset?.url?.startsWith("blob:") && asset.path !== "empty.svg") return asset;
       return "/api/admin-cms?image=" + encodeURIComponent(name);
     }
-    return asset;
+    return url;
   };
 }
 
+function coverError(event) {
+  const image = event.target;
+  if (image.tagName !== "IMG") return;
+  const url = new URL(image.getAttribute("src") || "", location.origin);
+  const name = url.pathname === "/api/admin-cms" && url.searchParams.get("image");
+  if (name) {
+    image.src = "/uploads/" + encodeURIComponent(name);
+    return;
+  }
+  image.dataset.unavailable = "true";
+}
+
+function coverLoaded(event) {
+  if (event.target.tagName === "IMG") delete event.target.dataset.unavailable;
+}
+
 function CoverControl(props) {
-  return h(imageWidget.control, {
+  return h("div", { className: "cms-cover", onErrorCapture: coverError, onLoadCapture: coverLoaded }, h(imageWidget.control, {
     ...props,
     getAsset: coverAsset(props.getAsset),
     onChange(value) {
@@ -45,7 +61,7 @@ function CoverControl(props) {
       }
       props.onChange(value);
     },
-  });
+  }));
 }
 
 CMS.registerWidget(
@@ -55,12 +71,26 @@ CMS.registerWidget(
   imageWidget.schema,
 );
 
+CMS.registerPreviewTemplate("articles", ({ entry, widgetFor }) => h("article", { dir: "rtl" },
+  h("h1", null, entry.getIn(["data", "title"])),
+  h("p", null, entry.getIn(["data", "author"])),
+  entry.getIn(["data", "image"]) && h("div", {
+    className: "cms-cover",
+    style: { "--cover-position": featuredImagePosition(entry.getIn(["data", "imagePosition"])) },
+    onErrorCapture: coverError,
+    onLoadCapture: coverLoaded,
+  }, widgetFor("image")),
+  widgetFor("body"),
+));
+
 CMS.registerPreviewStyle(`
   @font-face{font-family:Neelofar Lotus;src:url("/fonts/IRLotus-Regular.woff") format("woff");font-display:swap}
   @font-face{font-family:Neelofar Lotus;src:url("/fonts/IRLotus-Bold.woff") format("woff");font-weight:700;font-display:swap}
   body{direction:rtl;font-family:Neelofar Lotus,Tahoma,sans-serif;line-height:2;padding:1rem 1.5rem;text-align:start;overflow-wrap:anywhere}
   p,li,h1,h2,h3,h4,h5,h6{white-space:pre-line}
   img{max-width:100%;height:auto}
+  .cms-cover img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:var(--cover-position,50% 20%)}
+  .cms-cover img[data-unavailable]{visibility:hidden}
 `, { raw: true });
 
 CMS.init({

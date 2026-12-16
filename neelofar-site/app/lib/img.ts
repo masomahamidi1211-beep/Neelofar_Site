@@ -1,4 +1,5 @@
 import variants from "./image-variants.json";
+import { decodeImageSegment } from "../../public/featured-image.mjs";
 
 type Entry = { w: number; h: number; v: number[] };
 const table = variants as Record<string, Entry>;
@@ -12,10 +13,12 @@ const table = variants as Record<string, Entry>;
  */
 export function imgAttrs(src: string | null | undefined, sizes: string) {
   if (!src) return {};
-  const e = table[src];
+  const publicPath = src.split("/").map(decodeImageSegment).join("/");
+  const e = table[publicPath];
   if (!e) return {};
-  const vurl = (w: number) => `/_v${src.replace(/\.(jpe?g|png|webp)$/i, `-${w}.webp`)}`;
-  const set = [...e.v.map((w) => `${vurl(w)} ${w}w`), `${src} ${e.w}w`].join(", ");
+  const encoded = publicPath.split("/").map(encodeURIComponent).join("/");
+  const vurl = (w: number) => `/_v${encoded.replace(/\.(jpe?g|png|webp)$/i, `-${w}.webp`)}`;
+  const set = [...e.v.map((w) => `${vurl(w)} ${w}w`), `${encoded} ${e.w}w`].join(", ");
   return { srcSet: set, sizes, width: e.w, height: e.h };
 }
 
