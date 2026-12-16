@@ -69,9 +69,9 @@ collections:
         hint: در کارت‌ها و بالای متن به شکل افقی (۴ به ۳) بریده می‌شود.
       - label: محل برش تصویر
         name: imagePosition
-        widget: string
+        widget: image-focal-point
         required: false
-        hint: "دو درصد: افقی و عمودی. مثلاً «50% 20%» بالای تصویر را نگه می‌دارد و «50% 80%» پایین آن را."
+        hint: برای تنظیم قاب، روی تصویر بزنید، نشانگر را بکشید یا یکی از گزینه‌ها را انتخاب کنید.
       - label: توضیح تصویر
         name: imageAlt
         widget: string
