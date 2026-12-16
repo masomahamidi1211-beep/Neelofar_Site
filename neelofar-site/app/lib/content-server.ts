@@ -135,7 +135,7 @@ export function inlineFootnotes(bodyHtml: string, footnotes: Footnote[]): string
 function articleFromFile(slug: string, fullPath: string): Article {
   const fileContents = fs.readFileSync(fullPath, "utf8");
   const { data, content } = matter(fileContents);
-  const body = marked.parse(content) as string;
+  const body = marked.parse(content, { breaks: true }) as string;
   const wordCount = countWords(body);
 
   const titleStr = typeof data.title === "string" ? data.title : "";

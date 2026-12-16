@@ -133,6 +133,18 @@ async function readMedia(token: string, file: FileInfo) {
   return media(file.path, file.sha, blob.content.replace(/\s/g, ""));
 }
 
+export async function readCmsImage(token: string, name: string) {
+  const types = new Map([
+    ["avif", "image/avif"], ["gif", "image/gif"], ["jpg", "image/jpeg"],
+    ["jpeg", "image/jpeg"], ["png", "image/png"], ["webp", "image/webp"],
+  ]);
+  const type = types.get(name.split(".").pop()?.toLowerCase() ?? "");
+  if (!type) invalid();
+  const file = await github<FileInfo>(token, contents(mediaPath(`${uploads}/${name}`), branch));
+  const image = await readMedia(token, file);
+  return { type, bytes: new Uint8Array(Buffer.from(image.content, "base64")) };
+}
+
 async function writeCommit(
   token: string,
   files: TreeFile[],

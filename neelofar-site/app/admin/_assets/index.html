@@ -76,6 +76,8 @@
       [dir="rtl"] [class*="-SidebarNavLink"].sidebar-active,
       [dir="rtl"] [class*="-SidebarNavLink"]:hover,
       [dir="rtl"] [class*="-SidebarNavLink"]:active { border-right-color: #4863c6; }
+      .cms-editor-raw button:disabled { display: none }
+      .cms-editor-visual [data-slate-editor] { direction: rtl; text-align: start }
     </style>
   </head>
   <body>
@@ -84,6 +86,7 @@
     </form>
     <script src="/admin/bootstrap.js"></script>
     <script src="https://unpkg.com/decap-cms@3.17.3/dist/decap-cms.js" integrity="sha384-RWRzuHfiZSWCt3nEvG7B0v3cMgM1C2UuJmgBSL92GQh4uXmNSkbcthql/mNBqvjr" crossorigin="anonymous"></script>
+    <script src="/admin/paste.js"></script>
     <script src="/admin/editor.js"></script>
   </body>
 </html>

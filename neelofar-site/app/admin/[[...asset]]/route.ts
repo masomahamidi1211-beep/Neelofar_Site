@@ -10,6 +10,7 @@ const files = new Map([
   ["config.yml", { type: "application/yaml", read: () => readFile(path.join(assets, "config.yml")) }],
   ["bootstrap.js", { type: "text/javascript", read: () => readFile(path.join(assets, "bootstrap.js")) }],
   ["editor.js", { type: "text/javascript", read: () => readFile(path.join(assets, "editor.js")) }],
+  ["paste.js", { type: "text/javascript", read: () => readFile(path.join(assets, "paste.js")) }],
 ]);
 
 const messages = new Map([

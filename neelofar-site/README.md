@@ -75,9 +75,11 @@ save is a commit to `master`, and Vercel redeploys the site automatically
 
 Decap configuration and editor assets are in `app/admin/_assets/` and are served by the authenticated `/admin` route.
 
-**Article text** opens in markdown mode, which keeps existing footnote marks
-(`<sup class="fn-ref">`), figures and bold text exactly as they are. Avoid
-switching older articles to rich-text mode — it can drop that markup.
+**Article text** defaults to rich text for new editor sessions. Decap
+remembers the selected mode. Use rich text to paste from Word and use the
+formatting toolbar. Single line breaks remain visible in the preview and on
+the published article. Use Markdown for older articles with custom HTML,
+figures, or footnote markup such as `<sup class="fn-ref">`.
 
 **Careful:** `scripts/extract-special-issue.py` regenerates the special-issue
 articles from the Word file and would overwrite edits made in the CMS.
