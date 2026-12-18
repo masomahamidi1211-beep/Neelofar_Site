@@ -155,7 +155,7 @@ function articleFromFile(slug: string, fullPath: string): Article {
   const rawTags = Array.isArray(data.tags) ? data.tags : [];
   const defaultTags = rawTags.length > 0 
     ? rawTags 
-    : [data.section ? String(data.section) : "یادداشت", "مادران و دختران"];
+    : [data.section && data.section !== "notes" ? String(data.section) : "یادداشت", "مادران و دختران"];
 
   return {
     slug,
