@@ -1,13 +1,13 @@
 ---
-show_on_home: true
-featured: false
 title: از پل سرخ تا سن‌پترزبورگ
 author: گیتی آرین
 jalaliDate: 1405-07-19
 order: 100
 section: revayat
-image: /uploads/book-16.jpeg
-imagePosition: 50% 45%
+show_on_home: true
+featured: false
+image: /uploads/whatsapp-image-2026-12-17-at-01.15.25.jpeg
+imagePosition: 37% 42%
 imageAlt: دختری در میان انبوه کتاب‌ها، کتابی باز در دست
 tags:
   - روایت
