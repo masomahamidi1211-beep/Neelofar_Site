@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/app/lib/seo";
+import { SectionArticles } from "@/app/components/section-articles";
 export const metadata = pageMetadata({
   path: "/about",
   title: "دربارهٔ نیلوفر",
@@ -49,6 +50,7 @@ export default function AboutPage() {
           همه‌‌ی فعالیت‌های این برنامه عمدتاً به صورت رضاکارانه و با هدف ترویج ادبیات و ایجاد فضای گفت‌وگوی آزاد صورت می‌گیرد.
         </p>
       </div>
+      <SectionArticles section="about" />
     </div>
   );
 }

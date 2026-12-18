@@ -24,11 +24,11 @@ slug:
 
 collections:
   - name: articles
-    label: مقاله‌ها و روایت‌ها
+    label: یادداشت‌ها، مقاله‌ها و روایت‌ها
     label_singular: مقاله
     description: >-
-      همه‌ی متن‌های سایت، از جمله سرسخن و روایت‌ها. برای نمایش یک متن در صفحه‌ی اول،
-      آن را در «تنظیمات ← صفحه‌ی اول» انتخاب کنید.
+      بخش انتشار و نمایش در صفحه‌ی اصلی را در فرم هر نوشته انتخاب کنید.
+      چینش بخش‌های صفحه‌ی اول در «تنظیمات ← صفحه‌ی اول» قابل ویرایش است.
     folder: neelofar-site/content/articles
     create: true
     delete: false
@@ -57,11 +57,56 @@ collections:
         value_type: int
         default: 100
         hint: عدد کوچک‌تر یعنی بالاتر در فهرست.
-      - label: بخش
+      - label: بخش اصلی
         name: section
-        widget: string
+        widget: select
+        default: notes
+        options:
+          - { label: خانه, value: home }
+          - { label: یادداشت‌ها, value: notes }
+          - { label: ویژه‌نامه‌ها, value: special }
+          - { label: مجله نیلوفر, value: magazine }
+          - { label: گفتگوها, value: conversations }
+          - { label: چندرسانه, value: multimedia }
+          - { label: توصیه‌های ما, value: recommendations }
+          - { label: درخواست‌نامه‌ها, value: forms }
+          - { label: درباره ما, value: about }
+          - { label: سرسخن (چینش پیشین), value: sarsokhan }
+          - { label: روایت (چینش پیشین), value: revayat }
+          - { label: الکسیویچ (چینش پیشین), value: alexievich }
+          - { label: هشت گفتگو (چینش پیشین), value: hasht }
+          - { label: ویژه‌نامه اول (چینش پیشین), value: vizhe-nameh-avval }
+          - { label: گفتگو (چینش پیشین), value: goftogoo }
+          - { label: ترجمه‌ها (چینش پیشین), value: tarjomeha }
+          - { label: حسین فخری (چینش پیشین), value: fakhri }
+        hint: بخش اصلی، محل فهرست شدن نوشته را تعیین می‌کند. گزینه‌های چینش پیشین برای حفظ جایگاه نوشته‌های قدیمی هستند. فهرست تاریخی ویژه‌نامه‌ها مستقل است.
+      - label: نمایش در صفحه اصلی
+        name: show_on_home
+        widget: boolean
+        default: false
         required: false
-        hint: برچسب داخلی؛ می‌تواند خالی بماند.
+        hint: برای نمایش در خانه، حتی اگر خانه بخش اصلی باشد، این گزینه را روشن کنید. خاموش کردن آن نوشته را از خانه برمی‌دارد.
+      - label: نمایش ویژه در صفحه اصلی
+        name: featured
+        widget: boolean
+        default: false
+        required: false
+        hint: اگر نمایش در صفحه اصلی روشن باشد، نوشته در قسمت ویژهٔ خانه برجسته می‌شود.
+      - label: نمایش در بخش‌های دیگر
+        name: extra_sections
+        widget: select
+        multiple: true
+        required: false
+        options:
+          - { label: یادداشت‌ها, value: notes }
+          - { label: ویژه‌نامه‌ها, value: special }
+          - { label: مجله نیلوفر, value: magazine }
+          - { label: گفتگوها, value: conversations }
+          - { label: چندرسانه, value: multimedia }
+          - { label: توصیه‌های ما, value: recommendations }
+          - { label: درخواست‌نامه‌ها, value: forms }
+          - { label: درباره ما, value: about }
+        hint: نوشته در فهرست این بخش‌ها نیز نمایش داده می‌شود. نشانی متن ثابت می‌ماند؛ نمایش در خانه با گزینهٔ جداگانه تنظیم می‌شود.
       - label: تصویر اصلی
         name: image
         widget: image
@@ -113,7 +158,7 @@ collections:
       - name: homepage
         label: صفحه‌ی اول
         file: neelofar-site/content/homepage.json
-        description: عنوان بخش‌های صفحه‌ی اول و متن‌هایی که در هر بخش نمایش داده می‌شوند.
+        description: عنوان و چینش نوشته‌های صفحه‌ی اول. گزینهٔ نمایش در صفحه اصلی هر نوشته بر این چینش اولویت دارد.
         fields:
           - label: بخش بالا (سرمقاله)
             name: hero
@@ -131,6 +176,7 @@ collections:
           - label: بخش ویژه (کادر پهن)
             name: featured
             widget: object
+            hint: نمایش ویژه از فرم هر نوشته تنظیم می‌شود. انتخاب متن در این‌جا برای نوشته‌های قدیمی بدون گزینهٔ نمایش ویژه کاربرد دارد.
             fields:
               - { label: عنوان بخش, name: heading, widget: string }
               - { label: متن, name: article, widget: relation, collection: articles, value_field: "{{slug}}", search_fields: [title, author], display_fields: [title] }
@@ -157,7 +203,7 @@ collections:
             name: notesPage
             widget: object
             fields:
-              - { label: متن‌هایی که در صفحه‌ی یادداشت‌ها نمایش داده نمی‌شوند, name: hidden, widget: relation, collection: articles, value_field: "{{slug}}", search_fields: [title, author], display_fields: [title], multiple: true, required: false, hint: این متن‌ها حذف نمی‌شوند؛ فقط در فهرست صفحه‌ی یادداشت‌ها نمی‌آیند و از ویژه‌نامه و پیوندها در دسترس می‌مانند. }
+              - { label: متن‌هایی که در صفحه‌ی یادداشت‌ها نمایش داده نمی‌شوند, name: hidden, widget: relation, collection: articles, value_field: "{{slug}}", search_fields: [title, author], display_fields: [title], multiple: true, required: false, hint: برای نوشته‌های با چینش پیشین. انتخاب صریح یادداشت‌ها در فرم نوشته بر این فهرست اولویت دارد. }
 
       - name: forms
         label: پیوندهای فرم ثبت‌نام

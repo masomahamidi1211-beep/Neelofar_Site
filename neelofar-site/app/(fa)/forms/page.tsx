@@ -2,6 +2,7 @@ import { pageMetadata } from "@/app/lib/seo";
 import Link from "next/link";
 import { getForms } from "@/app/lib/content-server";
 import { ProgramDescription } from "./program-description";
+import { SectionArticles } from "@/app/components/section-articles";
 
 const cities = [
   { slug: "kabul", label: "کابل" },
@@ -42,6 +43,8 @@ export default function FormsPage() {
         </Link>{" "}
         را ببینید.
       </p>
+
+      <SectionArticles section="forms" />
 
       {/* Registration -- always the last thing on the page. */}
       <section aria-labelledby="register" className="mt-12 border-t border-[var(--hairline)] pt-8">

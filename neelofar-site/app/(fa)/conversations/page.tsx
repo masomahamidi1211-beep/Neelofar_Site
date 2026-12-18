@@ -1,5 +1,5 @@
 import { pageMetadata } from "@/app/lib/seo";
-import { getArticlesByTag, longExcerptOf } from "@/app/lib/content-server";
+import { getArticlesBySection, longExcerptOf } from "@/app/lib/content-server";
 import { WideRow } from "@/app/components/wide-row";
 import StaggerGrid from "@/app/components/stagger-grid";
 import ScrollReveal from "@/app/components/scroll-reveal";
@@ -11,7 +11,7 @@ export const metadata = pageMetadata({
 });
 
 export default function ConversationsPage() {
-  const articles = getArticlesByTag("گفتگو");
+  const articles = getArticlesBySection("conversations");
 
   return (
     <div className="px-4 py-4 sm:px-6 lg:px-8">

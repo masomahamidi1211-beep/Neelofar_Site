@@ -1,4 +1,6 @@
 ---
+show_on_home: true
+featured: false
 title: از پل سرخ تا سن‌پترزبورگ
 author: گیتی آرین
 jalaliDate: 1405-07-19

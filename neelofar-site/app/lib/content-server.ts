@@ -14,6 +14,9 @@ export type Article = {
   title: string;
   author: string;
   section: string;
+  show_on_home: boolean | null;
+  featured: boolean | null;
+  extra_sections: ArticleSection[];
   order: number;
   jalaliDate: string;
   footnotes: Footnote[];
@@ -28,6 +31,13 @@ export type Article = {
   /** Optional PDF version of the piece (public path), linked under the text. */
   pdf: string | null;
 };
+
+export const articleSections = ["home", "notes", "special", "magazine", "conversations", "multimedia", "recommendations", "forms", "about"] as const;
+export type ArticleSection = (typeof articleSections)[number];
+
+function isArticleSection(value: unknown): value is ArticleSection {
+  return articleSections.some((section) => section === value);
+}
 
 export type SpecialIssueSection = {
   key: string;
@@ -152,6 +162,9 @@ function articleFromFile(slug: string, fullPath: string): Article {
     title: titleStr,
     author: data.author ?? "",
     section: data.section ?? "",
+    show_on_home: typeof data.show_on_home === "boolean" ? data.show_on_home : null,
+    featured: typeof data.featured === "boolean" ? data.featured : null,
+    extra_sections: Array.isArray(data.extra_sections) ? data.extra_sections.filter(isArticleSection) : [],
     order: typeof data.order === "number" ? data.order : 0,
     jalaliDate: normalizeDate(data.jalaliDate),
     footnotes: Array.isArray(data.footnotes)
@@ -181,6 +194,26 @@ export function getAllArticles(): Article[] {
   return files
     .map((file) => articleFromFile(file.replace(/\.md$/, ""), path.join(directory, file)))
     .sort((a, b) => a.order - b.order);
+}
+
+/** Explicit navigation placements take priority over the historical note and interview lists. */
+export function getArticlesBySection(section: Exclude<ArticleSection, "home">): Article[] {
+  const hidden = section === "notes" ? new Set(getHomepage().notesPage?.hidden ?? []) : new Set<string>();
+  return getAllArticles().filter((article) => {
+    if (article.section === section || article.extra_sections.includes(section)) return true;
+    if (isArticleSection(article.section)) return false;
+    if (section === "notes") return !hidden.has(article.slug);
+    if (section === "conversations") return article.tags.includes("گفتگو") || article.section === "goftogoo";
+    return false;
+  });
+}
+
+export function getHomepageArticles(home: HomepageConfig, articles: Article[]): Article[] {
+  const curated = new Set([
+    home.hero?.article, ...(home.notes?.articles ?? []), home.featured?.article,
+    ...(home.translations?.articles ?? []), home.story?.article,
+  ]);
+  return articles.filter((article) => article.show_on_home ?? (article.section === "home" || curated.has(article.slug)));
 }
 
 export function getArticleBySlug(slug: string): Article | null {

@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/app/lib/seo";
 import { getSpecialIssues, getVizheNamehAvval } from "@/app/lib/content-server";
 import { IssueOverviewCard } from "@/app/components/issue-overview-card";
+import { SectionArticles } from "@/app/components/section-articles";
 import { toPersianDigits } from "@/app/lib/date";
 
 const fa = (n: number) => toPersianDigits(String(n));
@@ -59,6 +60,7 @@ export default function SpecialPage() {
           );
         })}
       </div>
+      <SectionArticles section="special" />
     </div>
   );
 }

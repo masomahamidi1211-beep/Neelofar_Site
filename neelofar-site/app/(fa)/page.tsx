@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/app/lib/seo";
 import SiteStructuredData from "@/app/components/site-structured-data";
-import { getAllArticles, getHomepage, longExcerptOf, type Article } from "@/app/lib/content-server";
+import { getAllArticles, getHomepage, getHomepageArticles, longExcerptOf, type Article } from "@/app/lib/content-server";
+import { PatternCardGrid } from "@/app/components/home-card-grid";
 import { toPersianDigits } from "@/app/lib/date";
 import { ArticleBox, type BaruArticle } from "@/app/components/article-box";
 import { WideRow } from "@/app/components/wide-row";
@@ -91,20 +92,28 @@ function AsymmetricGrid({
 }
 
 export default function HomePage() {
-  const articles = getAllArticles();
-
   // Which articles go in each section, and the section headings, live in
   // content/homepage.json (editable at /admin). Articles are listed by slug
   // (file name), so retitling an article never moves it.
   const home = getHomepage();
-  const bySlug = (slug?: string) => (slug ? articles.find((a) => a.slug === slug) : undefined);
+  const articles = getHomepageArticles(home, getAllArticles());
+  const used = new Set<string>();
+  const bySlug = (slug?: string) => {
+    const article = articles.find((a) => a.slug === slug && !used.has(a.slug));
+    if (article) used.add(article.slug);
+    return article;
+  };
   const pick = (slugs: string[] = []) => slugs.map(bySlug).filter((a): a is Article => Boolean(a));
 
   const heroArticle = bySlug(home.hero?.article);
+  const featuredArticles = pick([
+    ...articles.filter((a) => a.featured).map((a) => a.slug),
+    ...articles.filter((a) => a.slug === home.featured?.article && a.featured === null).map((a) => a.slug),
+  ]);
   const upperGridArticles = pick(home.notes?.articles);
-  const middleHorizontalArticle = bySlug(home.featured?.article);
   const lowerGridArticles = pick(home.translations?.articles);
   const featuredStory = bySlug(home.story?.article);
+  const additionalArticles = articles.filter((a) => !used.has(a.slug));
 
   // The hero photo is the largest thing on screen when the page opens:
   // tell the browser about it in <head>, before it reaches the <img>.
@@ -150,8 +159,8 @@ export default function HomePage() {
         )}
 
         {/* 3. MIDDLE HORIZONTAL SECTION: یادداشت ویژه */}
-        {middleHorizontalArticle && (
-          <section className="my-10">
+        {featuredArticles.map((middleHorizontalArticle) => (
+          <section key={middleHorizontalArticle.slug} className="my-10">
             <div className="bg-[#f3ede2] p-6 md:p-8 rounded-xl border border-[#e2d8c9] shadow-sm">
               <div className="mb-4 pb-2 border-b border-[#d8ccbc]">
                 <span className="text-xs font-sans font-bold text-[#8c2222] tracking-widest uppercase">
@@ -161,7 +170,7 @@ export default function HomePage() {
               <WideRow article={toBaru(middleHorizontalArticle, [160, 300])} />
             </div>
           </section>
-        )}
+        ))}
 
         {/* 4. LOWER 3 GRID CARDS */}
         {lowerGridArticles.length > 0 && (
@@ -190,6 +199,12 @@ export default function HomePage() {
         </section>
         )}
 
+        {additionalArticles.length > 0 && (
+          <section>
+            <h2 className="mb-8 border-b-2 border-[#2a2421] pb-2 text-xl font-bold">نوشته‌های بیشتر</h2>
+            <PatternCardGrid articles={additionalArticles} />
+          </section>
+        )}
       </div>
     </div>
   );

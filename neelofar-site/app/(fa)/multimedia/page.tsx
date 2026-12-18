@@ -1,5 +1,6 @@
 import { pageMetadata } from "@/app/lib/seo";
-import { getMultimediaItems } from "@/app/lib/content-server";
+import { getArticlesBySection, getMultimediaItems } from "@/app/lib/content-server";
+import { PatternCardGrid } from "@/app/components/home-card-grid";
 import { gridSpanFor } from "@/app/components/hairline-grid";
 import StaggerGrid from "@/app/components/stagger-grid";
 import { formatJalaliDate } from "@/app/lib/date";
@@ -12,6 +13,7 @@ export const metadata = pageMetadata({
 
 export default function MultimediaPage() {
   const items = getMultimediaItems();
+  const articles = getArticlesBySection("multimedia");
 
   return (
     <div className="px-4 py-4 sm:px-6 lg:px-8">
@@ -43,13 +45,14 @@ export default function MultimediaPage() {
               );
             })}
           </StaggerGrid>
-        ) : (
+        ) : articles.length === 0 ? (
           <div className="border border-dashed border-[var(--hairline)] py-16 text-center text-[#6b6b6b]">
             <p className="text-xl font-semibold text-[#111111]">به‌زودی</p>
             <p className="mt-2 text-base">محتوای چندرسانه‌ای نیلوفر به‌زودی اینجا منتشر می‌شود.</p>
           </div>
-        )}
+        ) : null}
       </div>
+      {articles.length > 0 && <PatternCardGrid articles={articles} className="mt-8" />}
     </div>
   );
 }
